@@ -33,11 +33,15 @@ execution_backend: claude
 signed_off: true
 signed_off_by: leochalhoub
 signed_off_at: 2026-12-20T17:43:20Z
-accepted: false
-accepted_by: (none)
-accepted_at: (none)
+accepted: true
+accepted_by: leochalhoub
+accepted_at: 2026-12-20T17:44:17Z
 evidence_refs: []
 signed_off_sig: hmac-sha256-v3:2190ab3e:e222a74487339982481452b6535dc4277293fab2243d98e2ade8f9284a843d26
+accepted_tier: 1
+accepted_attempt_id: 1003d2ce-c327-4973-a8b8-cbf77270d412
+accepted_authorization_ref: hmac-sha256-v3:2190ab3e:e222a74487339982481452b6535dc4277293fab2243d98e2ade8f9284a843d26
+acceptance_record_digest: sha256:e96e3189575cc32cb29aa49b067cf9c1e849fa35f83e4cde726de5899639ea8d
 ---
 
 # "Relatório: NULL legítimo na cobertura silver × gold"
