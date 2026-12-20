@@ -20,12 +20,42 @@ def _ts(s):
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+_N_RECON = ("n_pairs", "n_mismatch")
+# Colunas obrigatórias do `row` por checagem (contrato = tests/audit/oracle.json).
+# max_abs_diff_rs em recon_valor é opcional, por isso não está aqui.
+COLUNAS = {
+    "freshness": ("gold_built_ts", "silver_built_ts", "silver_max_competencia", "gold_max_ano"),
+    "nulls": ("n_rows", "null_ano", "null_uf", "null_n_benef", "null_valor_nominal",
+              "null_valor_2021", "null_populacao", "null_pbfperbenef", "null_pbfpercapita"),
+    "duplicates": ("dup_keys",),
+    "coverage": ("n_rows", "n_ufs", "n_anos", "min_ano", "max_ano", "missing_pairs"),
+    "silver_gold_coverage": ("anos_only_in_silver", "max_ano_only_in_silver", "meses_silver_nesse_ano"),
+    "recon_valor": _N_RECON,
+    "recon_n_benef": _N_RECON,
+    "recon_populacao": _N_RECON,
+    "recon_deflator": _N_RECON,
+    "ratios": ("n_mismatch_perbenef", "n_mismatch_percapita"),
+}
+
+
 def _carrega(path):
     dados = json.loads(path.read_text(encoding="utf-8"))
-    checks = dados.get("checks", {})
-    faltam = [n for n in CHECKS if "row" not in checks.get(n, {}) or "sql" not in checks.get(n, {})]
-    if faltam or "generated_at" not in dados:
-        raise SystemExit(f"results.json incompleto; faltam: {', '.join(faltam) or 'generated_at'}")
+    checks = dados.get("checks")
+    checks = checks if isinstance(checks, dict) else {}
+    problemas = []
+    if "generated_at" not in dados:
+        problemas.append("generated_at")
+    for n in CHECKS:
+        bloco = checks.get(n)
+        bloco = bloco if isinstance(bloco, dict) else {}
+        row = bloco.get("row")
+        row = row if isinstance(row, dict) else {}
+        problemas += [f"{n}.row.{c}" for c in COLUNAS[n] if row.get(c) is None]
+        sql = bloco.get("sql")
+        if not (isinstance(sql, str) and sql.strip()):
+            problemas.append(f"{n}.sql")
+    if problemas:
+        raise SystemExit(f"results.json incompleto; faltam: {', '.join(problemas)}")
     return dados
 
 
