@@ -33,11 +33,15 @@ execution_backend: claude
 signed_off: true
 signed_off_by: leochalhoub
 signed_off_at: 2026-12-20T17:05:03Z
-accepted: false
-accepted_by: (none)
-accepted_at: (none)
+accepted: true
+accepted_by: leochalhoub
+accepted_at: 2026-12-20T17:09:51Z
 evidence_refs: []
 signed_off_sig: hmac-sha256-v3:2190ab3e:3a18783bcac53ca8c85ce9f122ed25f2e215e281cbc7c7413f5fbb99f71ae954
+accepted_tier: 1
+accepted_attempt_id: 9f761bbc-fce3-4b38-8d6a-6c1691ab8ae2
+accepted_authorization_ref: hmac-sha256-v3:2190ab3e:3a18783bcac53ca8c85ce9f122ed25f2e215e281cbc7c7413f5fbb99f71ae954
+acceptance_record_digest: sha256:a412b5071b7a882563eef16de2204b212fab7a637cce443794661b0c673fcced
 ---
 
 # "Escrever as checagens SQL da auditoria de pbf_estados_df"
