@@ -23,6 +23,8 @@ CHECKS = Path(__file__).with_name("checks.sql")
 ENV = Path.home() / "mirante-dos-dados-br" / ".env.local"
 TOKEN_NAMES = ("DATABRICKS_TOKEN_2", "DATABRICKS_TOKEN")
 POLL_LIMIT_S = 900
+EXPECTED_CHECKS = ("freshness", "nulls", "duplicates", "coverage", "silver_gold_coverage",
+                   "recon_valor", "recon_n_benef", "recon_populacao", "recon_deflator", "ratios")
 
 # Palavras que não cabem em uma consulta de leitura. REPLACE entra por
 # segurança (CREATE OR REPLACE / REPLACE TABLE); a custa de rejeitar a
@@ -66,10 +68,16 @@ def _sem_comentarios_nem_literais(sql: str) -> str:
             i = n if fim < 0 else fim
             out.append(" ")
         elif sql.startswith("/*", i):
-            fim = sql.find("*/", i + 2)
-            if fim < 0:
-                raise ValueError("comentário /* sem fechamento")
-            i = fim + 2
+            prof, i = 1, i + 2  # Spark aceita comentário de bloco aninhado
+            while prof:
+                if i >= n:
+                    raise ValueError("comentário /* sem fechamento")
+                if sql.startswith("/*", i):
+                    prof, i = prof + 1, i + 2
+                elif sql.startswith("*/", i):
+                    prof, i = prof - 1, i + 2
+                else:
+                    i += 1
             out.append(" ")
         elif c in "'\"`":
             i += 1
@@ -93,6 +101,32 @@ def _sem_comentarios_nem_literais(sql: str) -> str:
     return "".join(out)
 
 
+_PENDENTE = {"UNION", "ALL", "INTERSECT", "EXCEPT", "MINUS", "DISTINCT", "FROM", "WHERE", "AND",
+             "OR", "JOIN", "ON", "BY", "AS", "NOT", "BETWEEN", "IN", "WITH", "SELECT", "HAVING"}
+_ANTES_SELECT = {"UNION", "ALL", "INTERSECT", "EXCEPT", "MINUS", "DISTINCT"}
+
+
+def _estrutura(code: str) -> None:
+    """Rejeita instrução incompleta, SELECT colado em outro e WITH sem SELECT final."""
+    toks = re.findall(r"[A-Za-z_]\w*|[(),;]|[^\sA-Za-z_(),;]+", code)
+    if toks[-1].upper() in _PENDENTE or toks[-1] in ",(":
+        raise ValueError("instrução incompleta")
+    prof, prev, final = 0, None, False
+    for t in toks:
+        if t == "(":
+            prof += 1
+        elif t == ")":
+            prof -= 1
+        elif t.upper() == "SELECT" and prof == 0:
+            if prev is not None and prev.upper() not in _ANTES_SELECT and not (
+                    prev == ")" and toks[0].upper() == "WITH"):
+                raise ValueError("SELECT inesperado: instrução colada em outra")
+            final = True
+        prev = t
+    if not final:
+        raise ValueError("falta SELECT final")
+
+
 def assert_read_only(sql: str) -> None:
     """Levanta ValueError se sql não for UMA instrução SELECT/WITH sem palavra de escrita."""
     code = _sem_comentarios_nem_literais(sql).strip()
@@ -104,21 +138,51 @@ def assert_read_only(sql: str) -> None:
         raise ValueError("mais de uma instrução na mesma consulta")
     if not _INICIO_LEITURA.match(code):
         raise ValueError("só SELECT/WITH é permitido")
+    _estrutura(code)
     proibidas = sorted({p.upper() for p in re.findall(r"[A-Za-z_]\w*", code)} & _ESCRITA)
     if proibidas:
         raise ValueError(f"palavra de escrita proibida: {proibidas[0]}")
 
 
-def run_checks(texto: str, execute, generated_at: str) -> dict:
+def coerce(tipo: str, valor):
+    """Converte o valor (string da API JSON_ARRAY) pelo tipo da coluna; outros tipos ficam como vieram."""
+    if valor is None:
+        return None
+    t = tipo.upper()
+    if t in ("INT", "BIGINT", "LONG", "SHORT", "TINYINT"):
+        return int(valor)
+    if t in ("DOUBLE", "FLOAT") or t.startswith("DECIMAL"):
+        return float(valor)
+    return valor
+
+
+def _redigir(obj, secrets):
+    if isinstance(obj, str):
+        for s in secrets:
+            obj = obj.replace(s, "[REDIGIDO]")
+        return obj
+    if isinstance(obj, dict):
+        return {_redigir(k, secrets): _redigir(v, secrets) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_redigir(v, secrets) for v in obj]
+    return obj
+
+
+def run_checks(texto: str, execute, generated_at: str, secrets=()) -> dict:
     """Roda cada checagem com a guarda antes; cada uma tem de devolver exatamente 1 linha."""
+    secrets = [s for s in secrets if s]
+    parsed = parse_checks(texto)
+    if set(parsed) != set(EXPECTED_CHECKS):
+        raise RuntimeError(f"checagens fora do contrato: faltam {sorted(set(EXPECTED_CHECKS) - set(parsed))}, "
+                           f"sobram {sorted(set(parsed) - set(EXPECTED_CHECKS))}")
     checks = {}
-    for nome, sql in parse_checks(texto).items():
+    for nome, sql in parsed.items():
         assert_read_only(sql)
         linhas = execute(sql)
         if len(linhas) != 1:
             raise RuntimeError(f"{nome}: esperava 1 linha, veio {len(linhas)}")
         checks[nome] = {"sql": sql, "row": {k.lower(): v for k, v in linhas[0].items()}}
-    return {"generated_at": generated_at, "table": TABLE, "checks": checks}
+    return _redigir({"generated_at": generated_at, "table": TABLE, "checks": checks}, secrets)
 
 
 def _token() -> str:
@@ -172,8 +236,11 @@ def _execute(sql: str, token: str) -> list[dict]:
         r = _cli(token, "api", "get", "/api/2.0/sql/statements/" + r["statement_id"])
     if r["status"]["state"] != "SUCCEEDED":
         raise RuntimeError(_redige(json.dumps(r["status"]), token))
-    cols = [c["name"].lower() for c in r["manifest"]["schema"]["columns"]]
-    return [dict(zip(cols, linha)) for linha in r.get("result", {}).get("data_array", [])]
+    colunas = r["manifest"]["schema"]["columns"]
+    cols = [c["name"].lower() for c in colunas]
+    tipos = [c.get("type_name", "STRING") for c in colunas]
+    return [{c: coerce(t, v) for c, t, v in zip(cols, tipos, linha)}
+            for linha in r.get("result", {}).get("data_array", [])]
 
 
 def main(argv=None) -> int:
@@ -184,7 +251,7 @@ def main(argv=None) -> int:
     try:
         token = _token()
         agora = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        resultado = run_checks(CHECKS.read_text(encoding="utf-8"), lambda sql: _execute(sql, token), agora)
+        resultado = run_checks(CHECKS.read_text(encoding="utf-8"), lambda sql: _execute(sql, token), agora, secrets=[token])
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
         print(f"erro: {_redige(str(e), token)}", file=sys.stderr)
         return 1
