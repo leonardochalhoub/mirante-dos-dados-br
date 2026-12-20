@@ -38,6 +38,9 @@ COLUNAS = {
 }
 
 
+NULAVEIS = ("max_ano_only_in_silver", "meses_silver_nesse_ano")
+
+
 def _carrega(path):
     dados = json.loads(path.read_text(encoding="utf-8"))
     checks = dados.get("checks")
@@ -50,7 +53,10 @@ def _carrega(path):
         bloco = bloco if isinstance(bloco, dict) else {}
         row = bloco.get("row")
         row = row if isinstance(row, dict) else {}
-        problemas += [f"{n}.row.{c}" for c in COLUNAS[n] if row.get(c) is None]
+        # NULL legítimo: com anos_only_in_silver = 0 (chave presente) o SQL devolve NULL nessas duas.
+        nulaveis = NULAVEIS if n == "silver_gold_coverage" and row.get("anos_only_in_silver") == 0 else ()
+        problemas += [f"{n}.row.{c}" for c in COLUNAS[n]
+                      if c not in row or (row[c] is None and c not in nulaveis)]
         sql = bloco.get("sql")
         if not (isinstance(sql, str) and sql.strip()):
             problemas.append(f"{n}.sql")
