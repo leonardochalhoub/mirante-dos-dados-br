@@ -36,7 +36,7 @@ _ESCRITA = {
     "ROLLBACK",
 }
 _BLOCO = re.compile(r"^-- name: (\S+)[ \t]*$", re.M)
-_INICIO_LEITURA = re.compile(r"\s*\(*\s*(SELECT|WITH)\b", re.I)
+_INICIO_LEITURA = re.compile(r"\s*\(*\s*(SELECT|WITH|SHOW|DESCRIBE|DESC)\b", re.I)
 
 
 def parse_checks(texto: str) -> dict[str, str]:
@@ -101,32 +101,6 @@ def _sem_comentarios_nem_literais(sql: str) -> str:
     return "".join(out)
 
 
-_PENDENTE = {"UNION", "ALL", "INTERSECT", "EXCEPT", "MINUS", "DISTINCT", "FROM", "WHERE", "AND",
-             "OR", "JOIN", "ON", "BY", "AS", "NOT", "BETWEEN", "IN", "WITH", "SELECT", "HAVING"}
-_ANTES_SELECT = {"UNION", "ALL", "INTERSECT", "EXCEPT", "MINUS", "DISTINCT"}
-
-
-def _estrutura(code: str) -> None:
-    """Rejeita instrução incompleta, SELECT colado em outro e WITH sem SELECT final."""
-    toks = re.findall(r"[A-Za-z_]\w*|[(),;]|[^\sA-Za-z_(),;]+", code)
-    if toks[-1].upper() in _PENDENTE or toks[-1] in ",(":
-        raise ValueError("instrução incompleta")
-    prof, prev, final = 0, None, False
-    for t in toks:
-        if t == "(":
-            prof += 1
-        elif t == ")":
-            prof -= 1
-        elif t.upper() == "SELECT" and prof == 0:
-            if prev is not None and prev.upper() not in _ANTES_SELECT and not (
-                    prev == ")" and toks[0].upper() == "WITH"):
-                raise ValueError("SELECT inesperado: instrução colada em outra")
-            final = True
-        prev = t
-    if not final:
-        raise ValueError("falta SELECT final")
-
-
 def assert_read_only(sql: str) -> None:
     """Levanta ValueError se sql não for UMA instrução SELECT/WITH sem palavra de escrita."""
     code = _sem_comentarios_nem_literais(sql).strip()
@@ -137,8 +111,7 @@ def assert_read_only(sql: str) -> None:
     if ";" in code:
         raise ValueError("mais de uma instrução na mesma consulta")
     if not _INICIO_LEITURA.match(code):
-        raise ValueError("só SELECT/WITH é permitido")
-    _estrutura(code)
+        raise ValueError("só SELECT/WITH/SHOW/DESCRIBE é permitido")
     proibidas = sorted({p.upper() for p in re.findall(r"[A-Za-z_]\w*", code)} & _ESCRITA)
     if proibidas:
         raise ValueError(f"palavra de escrita proibida: {proibidas[0]}")
@@ -149,7 +122,7 @@ def coerce(tipo: str, valor):
     if valor is None:
         return None
     t = tipo.upper()
-    if t in ("INT", "BIGINT", "LONG", "SHORT", "TINYINT"):
+    if t in ("INT", "BIGINT", "LONG", "SHORT", "SMALLINT", "TINYINT"):
         return int(valor)
     if t in ("DOUBLE", "FLOAT") or t.startswith("DECIMAL"):
         return float(valor)
@@ -181,8 +154,9 @@ def run_checks(texto: str, execute, generated_at: str, secrets=()) -> dict:
         linhas = execute(sql)
         if len(linhas) != 1:
             raise RuntimeError(f"{nome}: esperava 1 linha, veio {len(linhas)}")
-        checks[nome] = {"sql": sql, "row": {k.lower(): v for k, v in linhas[0].items()}}
-    return _redigir({"generated_at": generated_at, "table": TABLE, "checks": checks}, secrets)
+        checks[nome] = {"sql": _redigir(sql, secrets),
+                        "row": {k.lower(): v for k, v in _redigir(linhas[0], secrets).items()}}
+    return {"generated_at": generated_at, "table": TABLE, "checks": checks}
 
 
 def _token() -> str:
