@@ -30,14 +30,14 @@ security_class: (none)
 source_action_item: (none)
 tracker_ref: (none)
 execution_backend: claude
-signed_off: false
-signed_off_by: (none)
-signed_off_at: (none)
+signed_off: true
+signed_off_by: leochalhoub
+signed_off_at: 2026-12-20T17:40:28Z
 accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-
+signed_off_sig: hmac-sha256-v3:2190ab3e:de5cafdfe054d8e8b83721b69553a21f2ef6a3d5d93561518bc69bb8c16c9556
 ---
 
 # "Gerar o relatório da auditoria a partir do results.json"
