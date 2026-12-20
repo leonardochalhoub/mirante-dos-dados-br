@@ -30,14 +30,14 @@ security_class: (none)
 source_action_item: (none)
 tracker_ref: (none)
 execution_backend: claude
-signed_off: false
-signed_off_by: (none)
-signed_off_at: (none)
+signed_off: true
+signed_off_by: leochalhoub
+signed_off_at: 2026-12-20T17:37:50Z
 accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-
+signed_off_sig: hmac-sha256-v3:2190ab3e:bd7e771bf2894d587d7c049e5c068f4d5e8476c329e84c9d7e167177e56a0f2e
 ---
 
 # "Runner: guarda como propriedade de segurança, SHOW/DESCRIBE, SMALLINT e redação"
