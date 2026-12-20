@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-20T17:44:21Z",
+  "table": "mirante_prd.gold.pbf_estados_df",
+  "checks": {
+    "freshness": {
+      "sql": "WITH g AS (SELECT MAX(_gold_built_ts) AS ts FROM mirante_prd.gold.pbf_estados_df),\ns AS (SELECT MAX(_silver_built_ts) AS ts, MAX(mes_competencia) AS max_comp FROM mirante_prd.silver.pbf_total_uf_mes),\ngy AS (SELECT MAX(Ano) AS max_ano FROM mirante_prd.gold.pbf_estados_df)\nSELECT\n  date_format(g.ts, \"yyyy-MM-dd'T'HH:mm:ss\") AS gold_built_ts,\n  date_format(s.ts, \"yyyy-MM-dd'T'HH:mm:ss\") AS silver_built_ts,\n  CAST(s.max_comp AS BIGINT) AS silver_max_competencia,\n  CAST(gy.max_ano AS BIGINT) AS gold_max_ano\nFROM g CROSS JOIN s CROSS JOIN gy",
+      "row": {
+        "gold_built_ts": "2026-08-20T14:36:27",
+        "silver_built_ts": "2026-08-20T13:15:22",
+        "silver_max_competencia": 202606,
+        "gold_max_ano": 2025
+      }
+    },
+    "nulls": {
+      "sql": "SELECT\n  COUNT(*) AS n_rows,\n  COUNT_IF(Ano IS NULL) AS null_ano,\n  COUNT_IF(uf IS NULL) AS null_uf,\n  COUNT_IF(n_benef IS NULL) AS null_n_benef,\n  COUNT_IF(valor_nominal IS NULL) AS null_valor_nominal,\n  COUNT_IF(valor_2021 IS NULL) AS null_valor_2021,\n  COUNT_IF(populacao IS NULL) AS null_populacao,\n  COUNT_IF(pbfPerBenef IS NULL) AS null_pbfperbenef,\n  COUNT_IF(pbfPerCapita IS NULL) AS null_pbfpercapita\nFROM mirante_prd.gold.pbf_estados_df",
+      "row": {
+        "n_rows": 351,
+        "null_ano": 0,
+        "null_uf": 0,
+        "null_n_benef": 0,
+        "null_valor_nominal": 0,
+        "null_valor_2021": 0,
+        "null_populacao": 0,
+        "null_pbfperbenef": 0,
+        "null_pbfpercapita": 0
+      }
+    },
+    "duplicates": {
+      "sql": "SELECT COUNT(*) AS dup_keys\nFROM (SELECT Ano, uf FROM mirante_prd.gold.pbf_estados_df GROUP BY Ano, uf HAVING COUNT(*) > 1) d",
+      "row": {
+        "dup_keys": 0
+      }
+    },
+    "coverage": {
+      "sql": "SELECT\n  COUNT(*) AS n_rows,\n  COUNT(DISTINCT uf) AS n_ufs,\n  COUNT(DISTINCT Ano) AS n_anos,\n  MIN(Ano) AS min_ano,\n  MAX(Ano) AS max_ano,\n  27 * COUNT(DISTINCT Ano) - COUNT(DISTINCT Ano, uf) AS missing_pairs\nFROM mirante_prd.gold.pbf_estados_df",
+      "row": {
+        "n_rows": 351,
+        "n_ufs": 27,
+        "n_anos": 13,
+        "min_ano": 2013,
+        "max_ano": 2025,
+        "missing_pairs": 0
+      }
+    },
+    "silver_gold_coverage": {
+      "sql": "WITH sa AS (SELECT DISTINCT Ano FROM mirante_prd.silver.pbf_total_uf_mes),\nga AS (SELECT DISTINCT Ano FROM mirante_prd.gold.pbf_estados_df),\nfaltantes AS (SELECT Ano FROM sa WHERE NOT EXISTS (SELECT 1 FROM ga WHERE ga.Ano = sa.Ano))\nSELECT\n  (SELECT COUNT(*) FROM faltantes) AS anos_only_in_silver,\n  (SELECT MAX(Ano) FROM faltantes) AS max_ano_only_in_silver,\n  (SELECT COUNT(DISTINCT mes_competencia) FROM mirante_prd.silver.pbf_total_uf_mes\n     WHERE Ano = (SELECT MAX(Ano) FROM faltantes)) AS meses_silver_nesse_ano",
+      "row": {
+        "anos_only_in_silver": 1,
+        "max_ano_only_in_silver": 2026,
+        "meses_silver_nesse_ano": 6
+      }
+    },
+    "recon_valor": {
+      "sql": "WITH s AS (SELECT Ano, uf, IF(COUNT_IF(total_estado IS NULL) > 0 OR COUNT(*) <> COUNT(DISTINCT Mes), NULL, SUM(total_estado)) AS total FROM mirante_prd.silver.pbf_total_uf_mes GROUP BY Ano, uf),\nj AS (\n  SELECT g.valor_nominal * 1e9 AS gold_rs, s.total AS silver_rs\n  FROM mirante_prd.gold.pbf_estados_df g\n  LEFT JOIN s ON s.Ano = g.Ano AND s.uf = g.uf\n)\nSELECT\n  COUNT(*) AS n_pairs,\n  COUNT_IF(silver_rs IS NULL OR gold_rs IS NULL OR ABS(gold_rs - silver_rs) > 1) AS n_mismatch,\n  MAX(ABS(gold_rs - silver_rs)) AS max_abs_diff_rs\nFROM j",
+      "row": {
+        "n_pairs": 351,
+        "n_mismatch": 0,
+        "max_abs_diff_rs": 4.76837158203125e-07
+      }
+    },
+    "recon_n_benef": {
+      "sql": "WITH s AS (\n  SELECT Ano, uf, MIN(n_ano) AS n_silver, COUNT(DISTINCT n_ano) AS k, COUNT_IF(n_ano IS NULL) + (COUNT(*) - COUNT(DISTINCT Mes)) AS n_null\n  FROM mirante_prd.silver.pbf_total_uf_mes GROUP BY Ano, uf\n)\nSELECT\n  COUNT(*) AS n_pairs,\n  COUNT_IF(s.n_silver IS NULL OR s.k > 1 OR s.n_null > 0 OR NOT (g.n_benef <=> s.n_silver)) AS n_mismatch\nFROM mirante_prd.gold.pbf_estados_df g\nLEFT JOIN s ON s.Ano = g.Ano AND s.uf = g.uf",
+      "row": {
+        "n_pairs": 351,
+        "n_mismatch": 0
+      }
+    },
+    "recon_populacao": {
+      "sql": "WITH p AS (\n  SELECT Ano, uf, MIN(populacao) AS pop_silver, COUNT(DISTINCT populacao) AS k, COUNT_IF(populacao IS NULL) + (COUNT(*) - 1) AS n_null\n  FROM mirante_prd.silver.populacao_uf_ano GROUP BY Ano, uf\n)\nSELECT\n  COUNT(*) AS n_pairs,\n  COUNT_IF(p.pop_silver IS NULL OR p.k > 1 OR p.n_null > 0 OR NOT (g.populacao <=> p.pop_silver)) AS n_mismatch\nFROM mirante_prd.gold.pbf_estados_df g\nLEFT JOIN p ON p.Ano = g.Ano AND p.uf = g.uf",
+      "row": {
+        "n_pairs": 351,
+        "n_mismatch": 0
+      }
+    },
+    "recon_deflator": {
+      "sql": "WITH d AS (\n  SELECT Ano, MIN(deflator_to_2021) AS defl, COUNT(DISTINCT deflator_to_2021) AS k, COUNT_IF(deflator_to_2021 IS NULL) + (COUNT(*) - 1) AS n_null\n  FROM mirante_prd.silver.ipca_deflators_2021 GROUP BY Ano\n)\nSELECT\n  COUNT(*) AS n_pairs,\n  COUNT_IF(\n    d.defl IS NULL OR d.k > 1 OR d.n_null > 0\n    OR g.valor_nominal IS NULL OR g.valor_2021 IS NULL\n    OR ABS(g.valor_2021 - g.valor_nominal * d.defl) > 1e-9 * ABS(g.valor_nominal * d.defl)\n  ) AS n_mismatch\nFROM mirante_prd.gold.pbf_estados_df g\nLEFT JOIN d ON d.Ano = g.Ano",
+      "row": {
+        "n_pairs": 351,
+        "n_mismatch": 0
+      }
+    },
+    "ratios": {
+      "sql": "SELECT\n  COUNT_IF((pbfPerBenef IS NULL) <> (valor_2021 * 1e9 / NULLIF(n_benef, 0) IS NULL)\n           OR ABS(pbfPerBenef - valor_2021 * 1e9 / NULLIF(n_benef, 0))\n              > 1e-6 * ABS(valor_2021 * 1e9 / NULLIF(n_benef, 0))) AS n_mismatch_perbenef,\n  COUNT_IF((pbfPerCapita IS NULL) <> (valor_2021 * 1e9 / NULLIF(populacao, 0) IS NULL)\n           OR ABS(pbfPerCapita - valor_2021 * 1e9 / NULLIF(populacao, 0))\n              > 1e-6 * ABS(valor_2021 * 1e9 / NULLIF(populacao, 0))) AS n_mismatch_percapita\nFROM mirante_prd.gold.pbf_estados_df",
+      "row": {
+        "n_mismatch_perbenef": 0,
+        "n_mismatch_percapita": 0
+      }
+    }
+  }
+}
