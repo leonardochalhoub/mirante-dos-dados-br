@@ -1,0 +1,13 @@
+{
+  "_nota": "Oráculo da auditoria de mirante_prd.gold.pbf_estados_df, calculado pelo supervisor com SQL próprio em 2026-12-20. Gold congelado desde 2026-08-20; se o gold for reconstruído, atualize este arquivo.",
+  "freshness": {"gold_built_ts": "2026-08-20T14:36:27", "silver_built_ts": "2026-08-20T13:15:22", "silver_max_competencia": 202606, "gold_max_ano": 2025},
+  "nulls": {"n_rows": 351, "null_ano": 0, "null_uf": 0, "null_n_benef": 0, "null_valor_nominal": 0, "null_valor_2021": 0, "null_populacao": 0, "null_pbfperbenef": 0, "null_pbfpercapita": 0},
+  "duplicates": {"dup_keys": 0},
+  "coverage": {"n_rows": 351, "n_ufs": 27, "n_anos": 13, "min_ano": 2013, "max_ano": 2025, "missing_pairs": 0},
+  "silver_gold_coverage": {"anos_only_in_silver": 1, "max_ano_only_in_silver": 2026, "meses_silver_nesse_ano": 6},
+  "recon_valor": {"n_pairs": 351, "n_mismatch": 0},
+  "recon_n_benef": {"n_pairs": 351, "n_mismatch": 0},
+  "recon_populacao": {"n_pairs": 351, "n_mismatch": 0},
+  "recon_deflator": {"n_pairs": 351, "n_mismatch": 0},
+  "ratios": {"n_mismatch_perbenef": 0, "n_mismatch_percapita": 0}
+}
