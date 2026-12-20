@@ -52,7 +52,7 @@ SELECT
      WHERE Ano = (SELECT MAX(Ano) FROM faltantes)) AS meses_silver_nesse_ano;
 
 -- name: recon_valor
-WITH s AS (SELECT Ano, uf, IF(COUNT_IF(total_estado IS NULL) > 0, NULL, SUM(total_estado)) AS total FROM mirante_prd.silver.pbf_total_uf_mes GROUP BY Ano, uf),
+WITH s AS (SELECT Ano, uf, IF(COUNT_IF(total_estado IS NULL) > 0 OR COUNT(*) <> COUNT(DISTINCT Mes), NULL, SUM(total_estado)) AS total FROM mirante_prd.silver.pbf_total_uf_mes GROUP BY Ano, uf),
 j AS (
   SELECT g.valor_nominal * 1e9 AS gold_rs, s.total AS silver_rs
   FROM mirante_prd.gold.pbf_estados_df g
@@ -66,7 +66,7 @@ FROM j;
 
 -- name: recon_n_benef
 WITH s AS (
-  SELECT Ano, uf, MIN(n_ano) AS n_silver, COUNT(DISTINCT n_ano) AS k, COUNT_IF(n_ano IS NULL) AS n_null
+  SELECT Ano, uf, MIN(n_ano) AS n_silver, COUNT(DISTINCT n_ano) AS k, COUNT_IF(n_ano IS NULL) + (COUNT(*) - COUNT(DISTINCT Mes)) AS n_null
   FROM mirante_prd.silver.pbf_total_uf_mes GROUP BY Ano, uf
 )
 SELECT
@@ -77,7 +77,7 @@ LEFT JOIN s ON s.Ano = g.Ano AND s.uf = g.uf;
 
 -- name: recon_populacao
 WITH p AS (
-  SELECT Ano, uf, MIN(populacao) AS pop_silver, COUNT(DISTINCT populacao) AS k, COUNT_IF(populacao IS NULL) AS n_null
+  SELECT Ano, uf, MIN(populacao) AS pop_silver, COUNT(DISTINCT populacao) AS k, COUNT_IF(populacao IS NULL) + (COUNT(*) - 1) AS n_null
   FROM mirante_prd.silver.populacao_uf_ano GROUP BY Ano, uf
 )
 SELECT
@@ -88,7 +88,7 @@ LEFT JOIN p ON p.Ano = g.Ano AND p.uf = g.uf;
 
 -- name: recon_deflator
 WITH d AS (
-  SELECT Ano, MIN(deflator_to_2021) AS defl, COUNT(DISTINCT deflator_to_2021) AS k, COUNT_IF(deflator_to_2021 IS NULL) AS n_null
+  SELECT Ano, MIN(deflator_to_2021) AS defl, COUNT(DISTINCT deflator_to_2021) AS k, COUNT_IF(deflator_to_2021 IS NULL) + (COUNT(*) - 1) AS n_null
   FROM mirante_prd.silver.ipca_deflators_2021 GROUP BY Ano
 )
 SELECT
