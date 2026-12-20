@@ -110,7 +110,7 @@ Só leitura no Databricks (SELECT/WITH). Nunca escreva em tabela, rode job ou im
 ```bash
 # eval_1: nomes, só leitura e valores contra o oráculo
 eval_1() {
-  source ~/miniconda3/etc/profile.d/conda.sh && conda activate dev-env && cd "$(git rev-parse --show-toplevel)" && python -m pytest tests/audit/test_checks_sql.py -q
+  cd "$(git rev-parse --show-toplevel)" && "$HOME/miniconda3/envs/dev-env/bin/python" -m pytest tests/audit/test_checks_sql.py -q
 }
 ```
 
