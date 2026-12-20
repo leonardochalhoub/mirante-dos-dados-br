@@ -1,0 +1,16 @@
+# Catálogo da fábrica do Mirante (mínimo; modelo em ~/fabrica/templates/catalog.yaml).
+version: 1
+updated: 2026-12-20
+engines:
+  claude: { role: executor, status: ok, gate: true, model: haiku, effort: high, use: "cvg loop --agent claude --model haiku --effort high" }
+  codex:  { role: judge, status: ok, gate: false, use: "juiz só com pedido explícito do dono (pedido nesta tarefa, 2026-12-20): 2 tipos, código/SQL e fidelidade dos números" }
+subagent_defaults: { model: haiku, effort: high }
+roles:
+  dados:
+    - { agent: agentspec:data-engineering:sql-optimizer, origin: agentspec, use: "SQL das checagens" }
+    - { agent: agentspec:test:data-quality-analyst, origin: agentspec, use: "runner de checagens de qualidade" }
+  docs:
+    - { agent: agentspec:python:code-documenter, origin: agentspec, use: "relatório gerado" }
+  ia:
+    - { agent: agentspec:architect:genai-architect, origin: agentspec, use: "supervisor" }
+missing: []
