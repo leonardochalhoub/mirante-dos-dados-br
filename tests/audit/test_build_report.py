@@ -87,3 +87,17 @@ def test_campo_obrigatorio_faltando_falha(tmp_path, nome, campo):
 @pytest.mark.parametrize("sql", ["", "   \n", None])
 def test_sql_vazio_falha(tmp_path, sql):
     _falha(tmp_path, lambda d: d["checks"]["nulls"].__setitem__("sql", sql))
+
+
+# --- ciclo d (achado do juiz Codex no c2): NULL legítimo quando a silver não tem ano a mais ---
+def test_cobertura_completa_com_nulos_legitimos_gera_pass(tmp_path):
+    data = json.loads((FIX / "results_ok.json").read_text())
+    data["checks"]["silver_gold_coverage"]["row"] = {"anos_only_in_silver": 0, "max_ano_only_in_silver": None, "meses_silver_nesse_ano": None}
+    p = tmp_path / "x.json"
+    p.write_text(json.dumps(data))
+    md = build(p, tmp_path)
+    assert status(md, "silver_gold_coverage") == "PASS"
+
+
+def test_nulo_em_campo_de_contagem_continua_invalido(tmp_path):
+    _falha(tmp_path, lambda d: d["checks"]["nulls"]["row"].__setitem__("null_populacao", None))
