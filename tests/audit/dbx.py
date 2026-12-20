@@ -10,7 +10,7 @@ CLI = str(Path.home() / "bin" / "databricks")
 
 def _env():
     import os
-    tok = next(l.split("=", 1)[1].strip().strip("'\"") for l in ENV.read_text().splitlines() if l.startswith("DATABRICKS_TOKEN="))
+    tok = next(l.split("=", 1)[1].strip().strip("'\"") for l in ENV.read_text().splitlines() if l.startswith("DATABRICKS_TOKEN_2="))
     return {**os.environ, "DATABRICKS_HOST": HOST, "DATABRICKS_TOKEN": tok}
 
 
