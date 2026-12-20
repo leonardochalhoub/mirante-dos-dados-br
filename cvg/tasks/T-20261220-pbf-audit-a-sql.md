@@ -56,8 +56,6 @@ Papel: worker Sofia | agentspec:data-engineering:sql-optimizer; leia a definiç�
 - juiz: Juca | agentspec:python:code-reviewer
 - juiz: Dara | agentspec:test:data-quality-analyst
 
----
-
 ## Goal
 
 Criar `pipelines/audit/pbf_estados_df/checks.sql`: 10 consultas nomeadas (somente SELECT/WITH) que auditam `mirante_prd.gold.pbf_estados_df`; cada uma devolve exatamente 1 linha com as colunas de contrato abaixo.
@@ -85,6 +83,7 @@ Só leitura no Databricks (SELECT/WITH). Nunca escreva em tabela, rode job ou im
 ## Pedido do dono
 
 "Auditoria de uma tabela gold do mirante_prd que alimenta o site: frescor, nulos, duplicatas e reconciliação gold × silver" [pedido: "frescor, nulos, duplicatas e reconciliação gold × silver"]
+"Só leitura: SELECT, DESCRIBE e SHOW."
 
 ---
 
