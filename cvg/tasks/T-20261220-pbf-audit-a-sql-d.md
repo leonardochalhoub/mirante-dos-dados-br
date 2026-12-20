@@ -30,14 +30,14 @@ security_class: (none)
 source_action_item: (none)
 tracker_ref: (none)
 execution_backend: claude
-signed_off: false
-signed_off_by: (none)
-signed_off_at: (none)
+signed_off: true
+signed_off_by: leochalhoub
+signed_off_at: 2026-12-20T17:21:21Z
 accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-
+signed_off_sig: hmac-sha256-v3:2190ab3e:5e492de2a481d9c4693468f2e47e9e11559a7f7e2c1e47e99b82704c32b6681a
 ---
 
 # "Detectar chave duplicada nas tabelas silver nas checagens da auditoria"
