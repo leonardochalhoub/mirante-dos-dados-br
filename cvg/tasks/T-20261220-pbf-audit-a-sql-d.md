@@ -32,12 +32,12 @@ tracker_ref: (none)
 execution_backend: claude
 signed_off: true
 signed_off_by: leochalhoub
-signed_off_at: 2026-12-20T17:21:21Z
+signed_off_at: 2026-12-20T17:22:26Z
 accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-signed_off_sig: hmac-sha256-v3:2190ab3e:5e492de2a481d9c4693468f2e47e9e11559a7f7e2c1e47e99b82704c32b6681a
+signed_off_sig: hmac-sha256-v3:2190ab3e:e6da75af1efd9195c056a7689eb8fd184f3f94a03b4bfe69948670fd7347407b
 ---
 
 # "Detectar chave duplicada nas tabelas silver nas checagens da auditoria"
@@ -45,7 +45,7 @@ signed_off_sig: hmac-sha256-v3:2190ab3e:5e492de2a481d9c4693468f2e47e9e11559a7f7e
 > **Why:** o juiz Codex achou checagens que reportam 0 divergências com dado faltante ou duplicado.
 
 Papel: worker Sofia | agentspec:data-engineering:sql-optimizer; leia a definição dele em `/home/leochalhoub/.claude/plugins/marketplaces/agentspec/plugin/agents/data-engineering/sql-optimizer.md` e atue como tal.
-**Sua primeira linha de saída, literal:** `Papel: agentspec:data-engineering:sql-optimizer · fonte: AgentSpec · modelo: claude-haiku-5-5 · esforço: high` (o painel lê esta linha).
+**Sua primeira linha de saída, literal:** `Papel: agentspec:data-engineering:sql-optimizer · fonte: AgentSpec · modelo: claude-sonnet-5-5 · esforço: medium` (o painel lê esta linha).
 
 ---
 
