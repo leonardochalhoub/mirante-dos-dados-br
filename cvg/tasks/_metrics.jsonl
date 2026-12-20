@@ -1,0 +1,10 @@
+{"acceptance_record_digest":"sha256:a412b5071b7a882563eef16de2204b212fab7a637cce443794661b0c673fcced","acceptance_tier":1,"attempt_id":"9f761bbc-fce3-4b38-8d6a-6c1691ab8ae2","author":"leochalhoub","event":"accepted","schema_version":1,"task":"T-20261220-pbf-audit-a-sql","ts":"2026-12-20T17:09:51Z"}
+{"schema_version":1,"ts":"2026-12-20T17:11:26Z","task":"T-20261220-pbf-audit-a-sql-c2","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:20:26Z","task":"T-20261220-pbf-audit-a-sql-d","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:29:34Z","task":"T-20261220-pbf-audit-b-runner","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:33:50Z","task":"T-20261220-pbf-audit-b-runner-c2","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:37:39Z","task":"T-20261220-pbf-audit-b-runner-d","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:40:26Z","task":"T-20261220-pbf-audit-c-relatorio","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:42:10Z","task":"T-20261220-pbf-audit-c-relatorio-c2","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"schema_version":1,"ts":"2026-12-20T17:43:18Z","task":"T-20261220-pbf-audit-c-relatorio-d","event":"created","author":"leochalhoub","source":"(none)","effort":"S","agent":"any"}
+{"acceptance_record_digest":"sha256:e96e3189575cc32cb29aa49b067cf9c1e849fa35f83e4cde726de5899639ea8d","acceptance_tier":1,"attempt_id":"1003d2ce-c327-4973-a8b8-cbf77270d412","author":"leochalhoub","event":"accepted","schema_version":1,"task":"T-20261220-pbf-audit-c-relatorio-d","ts":"2026-12-20T17:44:17Z"}

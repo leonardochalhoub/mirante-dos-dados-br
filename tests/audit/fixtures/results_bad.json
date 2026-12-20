@@ -1,0 +1,90 @@
+{
+ "generated_at": "2026-12-20T17:00:00Z",
+ "table": "mirante_prd.gold.pbf_estados_df",
+ "checks": {
+  "freshness": {
+   "sql": "SELECT 1 AS freshness_marker -- sql de freshness",
+   "row": {
+    "gold_built_ts": "2026-08-20T14:36:27",
+    "silver_built_ts": "2026-08-20T13:15:22",
+    "silver_max_competencia": 202606,
+    "gold_max_ano": 2025
+   }
+  },
+  "nulls": {
+   "sql": "SELECT 1 AS nulls_marker -- sql de nulls",
+   "row": {
+    "n_rows": 351,
+    "null_ano": 0,
+    "null_uf": 0,
+    "null_n_benef": 0,
+    "null_valor_nominal": 0,
+    "null_valor_2021": 0,
+    "null_populacao": 3,
+    "null_pbfperbenef": 0,
+    "null_pbfpercapita": 0
+   }
+  },
+  "duplicates": {
+   "sql": "SELECT 1 AS duplicates_marker -- sql de duplicates",
+   "row": {
+    "dup_keys": 0
+   }
+  },
+  "coverage": {
+   "sql": "SELECT 1 AS coverage_marker -- sql de coverage",
+   "row": {
+    "n_rows": 351,
+    "n_ufs": 27,
+    "n_anos": 13,
+    "min_ano": 2013,
+    "max_ano": 2025,
+    "missing_pairs": 0
+   }
+  },
+  "silver_gold_coverage": {
+   "sql": "SELECT 1 AS silver_gold_coverage_marker -- sql de silver_gold_coverage",
+   "row": {
+    "anos_only_in_silver": 1,
+    "max_ano_only_in_silver": 2026,
+    "meses_silver_nesse_ano": 6
+   }
+  },
+  "recon_valor": {
+   "sql": "SELECT 1 AS recon_valor_marker -- sql de recon_valor",
+   "row": {
+    "n_pairs": 351,
+    "n_mismatch": 2,
+    "max_abs_diff_rs": 4.76837158203125e-07
+   }
+  },
+  "recon_n_benef": {
+   "sql": "SELECT 1 AS recon_n_benef_marker -- sql de recon_n_benef",
+   "row": {
+    "n_pairs": 351,
+    "n_mismatch": 0
+   }
+  },
+  "recon_populacao": {
+   "sql": "SELECT 1 AS recon_populacao_marker -- sql de recon_populacao",
+   "row": {
+    "n_pairs": 351,
+    "n_mismatch": 0
+   }
+  },
+  "recon_deflator": {
+   "sql": "SELECT 1 AS recon_deflator_marker -- sql de recon_deflator",
+   "row": {
+    "n_pairs": 351,
+    "n_mismatch": 0
+   }
+  },
+  "ratios": {
+   "sql": "SELECT 1 AS ratios_marker -- sql de ratios",
+   "row": {
+    "n_mismatch_perbenef": 0,
+    "n_mismatch_percapita": 0
+   }
+  }
+ }
+}
