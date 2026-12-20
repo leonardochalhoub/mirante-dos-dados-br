@@ -32,11 +32,12 @@ tracker_ref: (none)  # optional vendor-neutral backlink: <tracker>:<reference>
 execution_backend: claude  # OPEN STRING naming the executor. L must use a backend listed in TASKSPEC_LONG_HORIZON_BACKENDS.
 signed_off: true
 signed_off_by: leochalhoub
-signed_off_at: 2026-12-20T17:03:26Z
+signed_off_at: 2026-12-20T17:03:56Z
 accepted: false  # flipped true by accept-task.sh AFTER execution — closes the loop (evals re-run from clean checkout + blast-radius + envelope)
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
+signed_off_sig: hmac-sha256-v3:2190ab3e:c477ba0d636f9163ae7e755a868d7074d310d72455a8df4b960f4d097751cda7
 ---
 
 # "Escrever as checagens SQL da auditoria de pbf_estados_df"
