@@ -3,11 +3,11 @@ id: T-20261220-pbf-audit-a-sql
 title: "Escrever as checagens SQL da auditoria de pbf_estados_df"
 status: ready
 format_version: 3
-profile: standard  # lite | standard | full — scales required zones to effort/blast-radius (see docs/concepts/profiles.md)
-effort: S  # LEAF: XS|S|M|L. NODE: XL|XXL (must declare children; never delegated directly).
+profile: standard
+effort: S
 budget_iterations: 2
 agent: claude
-parent: (none)  # FEATURE-altitude PRD/SDD this task decomposes from (path or url); the task DISTILLS it, never embeds it
+parent: (none)
 depends_on: []
 
 touches_paths:
@@ -22,22 +22,22 @@ created: 2026-12-20T17:01:28Z
 tags: []
 owner: (none)
 priority: P2
-severity: feature  # cosmetic | refactor | feature | bugfix | security | financial-critical
+severity: feature
 due_date: (none)
 precondition: (none)
 blocked_reason: (none)
 security_class: (none)
 source_action_item: (none)
-tracker_ref: (none)  # optional vendor-neutral backlink: <tracker>:<reference>
-execution_backend: claude  # OPEN STRING naming the executor. L must use a backend listed in TASKSPEC_LONG_HORIZON_BACKENDS.
+tracker_ref: (none)
+execution_backend: claude
 signed_off: true
 signed_off_by: leochalhoub
-signed_off_at: 2026-12-20T17:03:56Z
-accepted: false  # flipped true by accept-task.sh AFTER execution — closes the loop (evals re-run from clean checkout + blast-radius + envelope)
+signed_off_at: 2026-12-20T17:05:03Z
+accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-signed_off_sig: hmac-sha256-v3:2190ab3e:c477ba0d636f9163ae7e755a868d7074d310d72455a8df4b960f4d097751cda7
+signed_off_sig: hmac-sha256-v3:2190ab3e:3a18783bcac53ca8c85ce9f122ed25f2e215e281cbc7c7413f5fbb99f71ae954
 ---
 
 # "Escrever as checagens SQL da auditoria de pbf_estados_df"
