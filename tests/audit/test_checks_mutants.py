@@ -106,3 +106,19 @@ def test_coverage_chave_duplicada_nao_esconde_par_faltante():
     d = base()
     d[G] = [gold(), gold()]  # (2020, AC) duas vezes: 1 par distinto, 26 ausentes
     assert int(run("coverage", d)["missing_pairs"]) == 26
+
+
+# --- ciclo d: chaves duplicadas nas tabelas silver (achado do juiz Codex no c2) ---
+DUPS = [
+    ("recon_populacao", "n_mismatch", {P: [dict(Ano=2020, uf="AC", populacao=100), dict(Ano=2020, uf="AC", populacao=100)]}),
+    ("recon_deflator", "n_mismatch", {D: [dict(Ano=2020, deflator_to_2021=2.0), dict(Ano=2020, deflator_to_2021=2.0)]}),
+    ("recon_valor", "n_mismatch", {S: [silver(total=1e9), silver(total=0)]}),  # mesmo (Ano, Mes, uf) repetido, total 0
+    ("recon_n_benef", "n_mismatch", {S: [silver(), silver()]}),  # mesmo (Ano, Mes, uf) repetido
+]
+
+
+@pytest.mark.parametrize("name,col,troca", DUPS, ids=[f"dup-{m[0]}-{i}" for i, m in enumerate(DUPS)])
+def test_chave_duplicada_na_silver_e_divergencia(name, col, troca):
+    d = base()
+    d.update(troca)
+    assert int(run(name, d)[col]) >= 1
