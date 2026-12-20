@@ -30,14 +30,14 @@ security_class: (none)
 source_action_item: (none)
 tracker_ref: (none)
 execution_backend: claude
-signed_off: false
-signed_off_by: (none)
-signed_off_at: (none)
+signed_off: true
+signed_off_by: leochalhoub
+signed_off_at: 2026-12-20T17:12:20Z
 accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-
+signed_off_sig: hmac-sha256-v3:2190ab3e:e662ba8db9c14fac4461caf2bfa5bda1260b8a6a46f84b6cb487c44f5354a4d2
 ---
 
 # "Tornar as checagens da auditoria seguras contra NULL e chave duplicada"
