@@ -30,14 +30,14 @@ security_class: (none)
 source_action_item: (none)
 tracker_ref: (none)
 execution_backend: claude
-signed_off: false
-signed_off_by: (none)
-signed_off_at: (none)
+signed_off: true
+signed_off_by: leochalhoub
+signed_off_at: 2026-12-20T17:42:13Z
 accepted: false
 accepted_by: (none)
 accepted_at: (none)
 evidence_refs: []
-
+signed_off_sig: hmac-sha256-v3:2190ab3e:48aee639d40eb566926a61157c0c30ccb325299c41431978bce884747d2482bf
 ---
 
 # "Relatório: validar campos obrigatórios e SQL não vazio"
