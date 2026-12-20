@@ -55,3 +55,35 @@ def test_resultado_incompleto_falha(tmp_path):
     p.write_text(json.dumps(data))
     r = subprocess.run([sys.executable, str(BUILD), "--results", str(p), "--out", str(tmp_path / "o.md")], capture_output=True, text=True, cwd=ROOT)
     assert r.returncode != 0 and not (tmp_path / "o.md").exists()
+
+
+# --- ciclo c2 (achados do juiz Codex): campos obrigatórios por checagem e SQL não vazio ---
+import copy
+import pytest
+
+
+def _falha(tmp_path, mexe):
+    data = json.loads((FIX / "results_ok.json").read_text())
+    mexe(data)
+    p = tmp_path / "x.json"
+    p.write_text(json.dumps(data))
+    out = tmp_path / "o.md"
+    r = subprocess.run([sys.executable, str(BUILD), "--results", str(p), "--out", str(out)], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode != 0 and not out.exists()
+
+
+@pytest.mark.parametrize("nome", NAMES)
+def test_row_vazio_falha(tmp_path, nome):
+    _falha(tmp_path, lambda d: d["checks"][nome].__setitem__("row", {}))
+
+
+@pytest.mark.parametrize("nome,campo", [("nulls", "null_populacao"), ("ratios", "n_mismatch_percapita"), ("recon_valor", "n_mismatch"),
+                                        ("freshness", "gold_built_ts"), ("duplicates", "dup_keys"), ("coverage", "missing_pairs"),
+                                        ("silver_gold_coverage", "anos_only_in_silver")])
+def test_campo_obrigatorio_faltando_falha(tmp_path, nome, campo):
+    _falha(tmp_path, lambda d: d["checks"][nome]["row"].pop(campo))
+
+
+@pytest.mark.parametrize("sql", ["", "   \n", None])
+def test_sql_vazio_falha(tmp_path, sql):
+    _falha(tmp_path, lambda d: d["checks"]["nulls"].__setitem__("sql", sql))
