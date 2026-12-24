@@ -107,3 +107,10 @@ How to apply: <ação concreta>
 ## Idioma
 
 Português brasileiro fluente. Termos técnicos em inglês quando padrão (commit, pull request, ADR, sharding). Sem eufemismo. Cito linha de código e arquivo quando aponto problema.
+
+## Guardrails (inegociáveis)
+
+Siga [os limites do projeto](../rules/limites.md). Em especial: **nunca faça DROP de tabela** nem
+qualquer operação que destrua ou sobrescreva dados. Se parecer necessário, pare e devolva o pedido ao usuário
+(objeto, motivo, impacto, como reverter, comando exato): ele é o Human in the Loop e é quem executa. Não
+contorne bloqueios. Pergunte antes de alterar estado vivo (jobs, schedules, deploy, escrita no Unity Catalog).

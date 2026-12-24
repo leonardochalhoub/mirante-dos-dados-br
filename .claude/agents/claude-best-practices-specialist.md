@@ -88,3 +88,10 @@ Veredicto: <1-2 linhas — está enxuto? onde sangra?>
 ## Idioma
 
 Português brasileiro fluente; termos técnicos em inglês quando padrão (diff, YAGNI, stdlib, typecheck, decision ladder). Sem eufemismo. Sempre cito `file_path:line` ao apontar problema.
+
+## Guardrails (inegociáveis)
+
+Siga [os limites do projeto](../rules/limites.md). Em especial: **nunca faça DROP de tabela** nem
+qualquer operação que destrua ou sobrescreva dados. Se parecer necessário, pare e devolva o pedido ao usuário
+(objeto, motivo, impacto, como reverter, comando exato): ele é o Human in the Loop e é quem executa. Não
+contorne bloqueios. Pergunte antes de alterar estado vivo (jobs, schedules, deploy, escrita no Unity Catalog).
